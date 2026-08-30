@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#185fa5" id="theme-meta" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Duty Tracker" />
+<link rel="manifest" href="manifest.json" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<title>Duty Tracker</title>
+<style>
+  :root {
+    --bg: #f0f0f5;
+    --card: #ffffff;
+    --border: #e0e0e6;
+    --text: #1a1a2e;
+    --text-secondary: #6b6b7b;
+    --accent: #2563eb;
+    --accent-bg: #dbeafe;
+    --extra: #f59e0b;
+    --extra-bg: #fff7ed;
+    --extra-dark: #d97706;
+    --night: #7c3aed;
+    --night-bg: #f3e8ff;
+    --night-dark: #6d28d9;
+    --call: #10b981;
+    --call-bg: #ecfdf5;
+    --call-dark: #059669;
+    --multi-bg: #f8f8fb;
+    --danger: #ef4444;
+    --shadow: 0 2px 8px rgba(0,0,0,0.06);
+    --shadow-lg: 0 4px 16px rgba(0,0,0,0.1);
+    --radius: 14px;
+    --radius-sm: 10px;
+  }
+  .dark {
+    --bg: #0f0f1a;
+    --card: #1a1a2e;
+    --border: #2a2a3e;
+    --text: #f0f0f5;
+    --text-secondary: #8a8a9a;
+    --accent: #60a5fa;
+    --accent-bg: #1e3a5f;
+    --extra: #fbbf24;
+    --extra-bg: #2d1f0a;
+    --extra-dark: #f59e0b;
+    --night: #a78bfa;
+    --night-bg: #2d1f4a;
+    --night-dark: #8b5cf6;
+    --call: #34d399;
+    --call-bg: #0f2e1f;
+    --call-dark: #10b981;
+    --multi-bg: #1f1f2e;
+    --danger: #f87171;
+    --shadow: 0 2px 8px rgba(0,0,0,0.3);
+    --shadow-lg: 0 4px 16px rgba(0,0,0,0.4);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    max-width: 100%;
+    min-height: 100vh;
+    transition: background 0.25s, color 0.25s;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Safe area for notched phones */
+  .app-container {
+    max-width: 520px;
+    margin: 0 auto;
+    padding: env(safe-area-inset-top) 16px calc(20px + env(safe-area-inset-bottom));
+  }
+
+  /* Header */
+  .app-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 0 12px; position: sticky; top: 0;
+    background: var(--bg); z-index: 10;
+  }
+  .app-header h1 {
+    font-size: 22px; font-weight: 700; margin: 0;
+    background: linear-gradient(135deg, var(--accent), var(--night));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .header-actions { display: flex; gap: 8px; }
+  .icon-btn {
+    width: 44px; height: 44px; border-radius: 12px;
+    background: var(--card); border: 1px solid var(--border);
+    color: var(--text); font-size: 20px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: var(--shadow); transition: all 0.15s;
+  }
+  .icon-btn:active { transform: scale(0.92); box-shadow: none; }
+
+  /* View tabs */
+  .view-tabs {
+    display: flex; gap: 6px; margin-bottom: 16px;
+    background: var(--card); border-radius: var(--radius-sm);
+    padding: 4px; border: 1px solid var(--border);
+  }
+  .view-tab {
+    flex: 1; border-radius: 10px; padding: 12px;
+    font-size: 15px; font-weight: 600; color: var(--text-secondary);
+    cursor: pointer; text-align: center; border: none; background: transparent;
+    transition: all 0.2s;
+  }
+  .view-tab.active {
+    background: var(--accent-bg); color: var(--accent);
+    box-shadow: 0 1px 4px rgba(37,99,235,0.15);
+  }
+
+  /* Month nav */
+  .month-nav {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .month-nav button {
+    width: 48px; height: 48px; border-radius: 14px;
+    background: var(--card); border: 1px solid var(--border);
+    color: var(--text); font-size: 22px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: var(--shadow); transition: all 0.15s;
+  }
+  .month-nav button:active { transform: scale(0.9); }
+  .month-label {
+    font-size: 18px; font-weight: 700; color: var(--text);
+    letter-spacing: -0.3px;
+  }
+
+  /* Duty chips */
+  .duty-selector {
+    display: flex; gap: 8px; margin-bottom: 16px;
+  }
+  .duty-chip {
+    flex: 1; border-radius: var(--radius-sm); padding: 14px 6px;
+    text-align: center; cursor: pointer; font-size: 13px; font-weight: 600;
+    color: var(--text-secondary); border: 2px solid var(--border);
+    background: var(--card); transition: all 0.2s;
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    box-shadow: var(--shadow);
+  }
+  .duty-chip .chip-icon {
+    width: 28px; height: 28px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700;
+  }
+  .duty-chip[data-type="extra"] .chip-icon { background: var(--extra-bg); color: var(--extra-dark); }
+  .duty-chip[data-type="night"] .chip-icon { background: var(--night-bg); color: var(--night-dark); }
+  .duty-chip[data-type="call"] .chip-icon { background: var(--call-bg); color: var(--call-dark); }
+  .duty-chip.active[data-type="extra"] { border-color: var(--extra); background: var(--extra-bg); color: var(--extra-dark); }
+  .duty-chip.active[data-type="night"] { border-color: var(--night); background: var(--night-bg); color: var(--night-dark); }
+  .duty-chip.active[data-type="call"] { border-color: var(--call); background: var(--call-bg); color: var(--call-dark); }
+  .duty-chip:active { transform: scale(0.96); }
+
+  /* Rates */
+  .rates-row {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 16px;
+  }
+  .rate-input {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 12px 8px; text-align: center; box-shadow: var(--shadow);
+  }
+  .rate-input label {
+    display: block; font-size: 11px; color: var(--text-secondary); margin-bottom: 6px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .rate-input input {
+    width: 100%; border: none; background: transparent; font-size: 18px; text-align: center;
+    color: var(--text); font-weight: 700; padding: 0;
+  }
+  .rate-input input:focus { outline: none; }
+  .rate-input.extra { border-top: 3px solid var(--extra); }
+  .rate-input.night { border-top: 3px solid var(--night); }
+  .rate-input.call { border-top: 3px solid var(--call); }
+
+  /* Legend */
+  .legend {
+    display: flex; gap: 20px; justify-content: center; margin-bottom: 14px;
+    font-size: 12px; color: var(--text-secondary); font-weight: 500;
+  }
+  .legend-item { display: flex; align-items: center; gap: 5px; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+
+  /* Calendar */
+  .dow-row, .grid {
+    display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px;
+  }
+  .dow-row { margin-bottom: 8px; }
+  .dow-row div {
+    text-align: center; font-size: 12px; color: var(--text-secondary);
+    font-weight: 600; padding: 6px 0;
+  }
+  .grid { margin-bottom: 20px; }
+  .day-btn {
+    aspect-ratio: 1; border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+    background: var(--card); font-size: 15px; color: var(--text); cursor: pointer;
+    position: relative; transition: transform 0.08s, box-shadow 0.15s;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    box-shadow: var(--shadow); min-height: 52px;
+  }
+  .day-btn:active { transform: scale(0.9); }
+  .day-btn.empty { border: none; background: transparent; cursor: default; box-shadow: none; }
+  .day-btn .day-num { font-size: 15px; font-weight: 600; line-height: 1; }
+  .day-btn .day-dots {
+    display: flex; gap: 3px; align-items: center; justify-content: center;
+    margin-top: 3px; height: 7px;
+  }
+  .day-btn .day-dots .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+  }
+  .day-btn .day-dots .dot.extra { background: var(--extra); }
+  .day-btn .day-dots .dot.night { background: var(--night); }
+  .day-btn .day-dots .dot.call { background: var(--call); }
+  .day-btn.only-extra { background: var(--extra-bg); border-color: var(--extra); color: var(--extra-dark); }
+  .day-btn.only-night { background: var(--night-bg); border-color: var(--night); color: var(--night-dark); }
+  .day-btn.only-call { background: var(--call-bg); border-color: var(--call); color: var(--call-dark); }
+  .day-btn.multi { background: var(--multi-bg); border-color: var(--border); }
+  .day-btn.today { border-color: var(--accent); border-width: 2px; }
+
+  /* Stats */
+  .stats-grid {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 14px;
+  }
+  .stat-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px 8px; text-align: center; box-shadow: var(--shadow);
+    transition: transform 0.15s;
+  }
+  .stat-card:active { transform: scale(0.97); }
+  .stat-card .stat-label { font-size: 11px; color: var(--text-secondary); margin-bottom: 6px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+  .stat-card .stat-value { font-size: 24px; font-weight: 800; }
+  .stat-card.extra .stat-value { color: var(--extra); }
+  .stat-card.night .stat-value { color: var(--night); }
+  .stat-card.call .stat-value { color: var(--call); }
+  .grand-total {
+    background: linear-gradient(135deg, var(--accent), #4f46e5);
+    border-radius: var(--radius); padding: 18px 20px;
+    display: flex; justify-content: space-between; align-items: center;
+    box-shadow: var(--shadow-lg); color: #fff;
+  }
+  .grand-total .label { font-size: 14px; opacity: 0.9; font-weight: 500; }
+  .grand-total .value { font-size: 26px; font-weight: 800; }
+
+  .footer-note {
+    margin-top: 28px; font-size: 12px; color: var(--text-secondary);
+    text-align: center; line-height: 1.6; padding: 0 20px;
+  }
+
+  /* Install banner */
+  .install-banner {
+    display: none; background: linear-gradient(135deg, var(--accent), #4f46e5);
+    color: #fff; border-radius: var(--radius);
+    padding: 14px 16px; margin-bottom: 16px;
+    align-items: center; justify-content: space-between; gap: 10px;
+    box-shadow: var(--shadow-lg);
+  }
+  .install-banner.show { display: flex; }
+  .install-banner span { font-size: 14px; font-weight: 600; }
+  .install-banner button {
+    background: #fff; color: var(--accent); border: none; border-radius: 10px;
+    padding: 8px 16px; font-size: 14px; font-weight: 700; cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+  .install-banner .dismiss {
+    background: transparent; color: rgba(255,255,255,0.7);
+    padding: 4px; font-size: 22px; line-height: 1; border: none; cursor: pointer;
+  }
+
+  /* Summary view */
+  .summary-table {
+    width: 100%; border-collapse: separate; border-spacing: 0;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden; margin-bottom: 14px;
+    font-size: 14px; box-shadow: var(--shadow);
+  }
+  .summary-table th, .summary-table td {
+    padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border);
+  }
+  .summary-table th {
+    background: var(--accent-bg); color: var(--accent);
+    font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .summary-table td { color: var(--text); font-weight: 500; }
+  .summary-table tr:last-child td { border-bottom: none; }
+  .summary-table .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .summary-table .type-extra { color: var(--extra); font-weight: 700; }
+  .summary-table .type-night { color: var(--night); font-weight: 700; }
+  .summary-table .type-call { color: var(--call); font-weight: 700; }
+  .action-row { display: flex; gap: 10px; margin-bottom: 16px; }
+  .action-btn {
+    flex: 1; border: none; border-radius: var(--radius);
+    padding: 14px; font-size: 15px; font-weight: 700; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    box-shadow: var(--shadow); transition: all 0.15s;
+  }
+  .action-btn.primary { background: linear-gradient(135deg, var(--accent), #4f46e5); color: #fff; }
+  .action-btn.secondary { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+  .action-btn:active { transform: scale(0.96); }
+  .empty-state { text-align: center; padding: 50px 24px; color: var(--text-secondary); font-size: 15px; font-weight: 500; }
+  .empty-state svg { width: 64px; height: 64px; margin-bottom: 16px; opacity: 0.4; }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px);
+    background: var(--text); color: #fff; padding: 12px 24px; border-radius: 12px;
+    font-size: 14px; font-weight: 600; z-index: 100; opacity: 0; transition: all 0.3s;
+    box-shadow: var(--shadow-lg); pointer-events: none; white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+  /* Print */
+  @media print {
+    body { background: #fff; color: #000; max-width: 100%; padding: 20px; }
+    .no-print, .install-banner, .view-tabs, .app-header, .month-nav, .duty-selector,
+    .rates-row, .dow-row, .grid, .stats-grid, .grand-total, .footer-note, .action-row,
+    .legend, .toast { display: none !important; }
+    .print-only { display: block !important; }
+    .print-header { text-align: center; margin-bottom: 30px; }
+    .print-header h2 { margin: 0 0 6px; font-size: 22px; }
+    .print-header p { margin: 0; color: #555; font-size: 14px; }
+    .print-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 13px; }
+    .print-table th, .print-table td { padding: 8px 10px; border-bottom: 1px solid #ddd; text-align: left; }
+    .print-table th { background: #f0f0f0; font-weight: 600; }
+    .print-table .num { text-align: right; }
+    .print-total { text-align: right; font-size: 18px; font-weight: 700; margin-top: 20px; padding-top: 10px; border-top: 2px solid #000; }
+    .print-footer { margin-top: 40px; font-size: 12px; color: #777; text-align: center; }
+  }
+  .print-only { display: none; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<div class="app-container">
+
+<div class="app-header no-print">
+  <h1>Duty Tracker</h1>
+  <div class="header-actions">
+    <button class="icon-btn" id="theme-toggle" title="Toggle dark mode">&#9788;</button>
+    <button class="icon-btn" id="export-btn" title="Print / Save PDF">&#128424;</button>
+  </div>
+</div>
+
+<div class="install-banner no-print" id="install-banner">
+  <span>Add to home screen</span>
+  <div style="display:flex;gap:6px;align-items:center;">
+    <button id="install-btn">Install</button>
+    <button class="dismiss" id="dismiss-install">&times;</button>
+  </div>
+</div>
+
+<div class="view-tabs no-print" id="view-tabs">
+  <div class="view-tab active" data-view="tracker">Tracker</div>
+  <div class="view-tab" data-view="summary">Summary</div>
+</div>
+
+<!-- TRACKER VIEW -->
+<div id="tracker-view">
+  <div class="month-nav no-print">
+    <button id="prev-month" aria-label="Previous month">&#8592;</button>
+    <div class="month-label" id="month-label"></div>
+    <button id="next-month" aria-label="Next month">&#8594;</button>
+  </div>
+
+  <div class="duty-selector no-print" id="duty-selector">
+    <div class="duty-chip active" data-type="extra">
+      <span class="chip-icon">E</span>
+      <span>Extra</span>
+    </div>
+    <div class="duty-chip" data-type="night">
+      <span class="chip-icon">N</span>
+      <span>Night</span>
+    </div>
+    <div class="duty-chip" data-type="call">
+      <span class="chip-icon">C</span>
+      <span>On-Call</span>
+    </div>
+  </div>
+
+  <div class="rates-row no-print">
+    <div class="rate-input extra">
+      <label>Extra Rate</label>
+      <input type="number" id="rate-extra" min="0" step="500" value="15000" inputmode="numeric" />
+    </div>
+    <div class="rate-input night">
+      <label>Night Rate</label>
+      <input type="number" id="rate-night" min="0" step="500" value="10000" inputmode="numeric" />
+    </div>
+    <div class="rate-input call">
+      <label>On-Call Rate</label>
+      <input type="number" id="rate-call" min="0" step="500" value="5000" inputmode="numeric" />
+    </div>
+  </div>
+
+  <div class="legend no-print">
+    <div class="legend-item"><span class="legend-dot" style="background:var(--extra)"></span>Extra</div>
+    <div class="legend-item"><span class="legend-dot" style="background:var(--night)"></span>Night</div>
+    <div class="legend-item"><span class="legend-dot" style="background:var(--call)"></span>On-Call</div>
+  </div>
+
+  <div class="dow-row no-print">
+    <div>M</div><div>T</div><div>W</div><div>T</div><div>F</div><div>S</div><div>S</div>
+  </div>
+  <div class="grid no-print" id="grid"></div>
+
+  <div class="stats-grid no-print" id="stats-grid">
+    <div class="stat-card extra">
+      <div class="stat-label">Extra</div>
+      <div class="stat-value" id="count-extra">0</div>
+    </div>
+    <div class="stat-card night">
+      <div class="stat-label">Night</div>
+      <div class="stat-value" id="count-night">0</div>
+    </div>
+    <div class="stat-card call">
+      <div class="stat-label">On-Call</div>
+      <div class="stat-value" id="count-call">0</div>
+    </div>
+  </div>
+
+  <div class="grand-total no-print">
+    <span class="label">Total Earnings</span>
+    <span class="value" id="grand-total">0</span>
+  </div>
+</div>
+
+<!-- SUMMARY VIEW -->
+<div id="summary-view" style="display:none;">
+  <div class="action-row no-print">
+    <button class="action-btn secondary" id="clear-all-btn">Clear All Data</button>
+    <button class="action-btn primary" id="print-summary-btn">Print / Save PDF</button>
+  </div>
+  <div id="summary-content"></div>
+</div>
+
+<div class="footer-note no-print">
+  Select a duty type, then tap days to mark them.<br />
+  A day can have multiple duty types. Swipe left/right to change months.
+</div>
+
+</div><!-- /app-container -->
+
+<!-- PRINT-ONLY REPORT -->
+<div class="print-only" id="print-report">
+  <div class="print-header">
+    <h2>Duty Tracker Report</h2>
+    <p id="print-date"></p>
+  </div>
+  <table class="print-table" id="print-table">
+    <thead>
+      <tr><th>Month</th><th>Type</th><th class="num">Rate</th><th class="num">Days</th><th class="num">Total</th></tr>
+    </thead>
+    <tbody id="print-tbody"></tbody>
+  </table>
+  <div class="print-total" id="print-total"></div>
+  <div class="print-footer">Generated from Duty Tracker</div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+let current = new Date();
+current.setDate(1);
+let monthData = {};
+let selectedType = 'extra';
+const types = ['extra', 'night', 'call'];
+const typeLabels = { extra: 'Extra Duty', night: 'Night Duty', call: 'On-Call' };
+const today = new Date();
+
+function storageKey(d) {
+  return 'duty-' + d.getFullYear() + '-' + (d.getMonth() + 1);
+}
+
+function getDefaultData() {
+  return { extra: [], night: [], call: [], rates: { extra: 15000, night: 10000, call: 5000 } };
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+function vibrate() {
+  if (navigator.vibrate) navigator.vibrate(8);
+}
+
+function loadMonth() {
+  const key = storageKey(current);
+  let data = getDefaultData();
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      data = { ...getDefaultData(), ...parsed };
+      if (!data.rates) data.rates = getDefaultData().rates;
+    }
+  } catch (e) {}
+  monthData = data;
+  document.getElementById('rate-extra').value = data.rates.extra;
+  document.getElementById('rate-night').value = data.rates.night;
+  document.getElementById('rate-call').value = data.rates.call;
+  render();
+}
+
+function saveMonth() {
+  const key = storageKey(current);
+  const data = {
+    extra: monthData.extra || [],
+    night: monthData.night || [],
+    call: monthData.call || [],
+    rates: {
+      extra: Number(document.getElementById('rate-extra').value) || 0,
+      night: Number(document.getElementById('rate-night').value) || 0,
+      call: Number(document.getElementById('rate-call').value) || 0
+    }
+  };
+  try { localStorage.setItem(key, JSON.stringify(data)); } catch (e) {}
+}
+
+function getDayTypes(day) {
+  const result = [];
+  for (const t of types) {
+    if ((monthData[t] || []).includes(day)) result.push(t);
+  }
+  return result;
+}
+
+function toggleDay(day) {
+  const arr = monthData[selectedType] || [];
+  const hadIt = arr.includes(day);
+  if (hadIt) {
+    monthData[selectedType] = arr.filter(d => d !== day);
+    showToast(typeLabels[selectedType] + ' removed');
+  } else {
+    monthData[selectedType] = [...arr, day].sort((a, b) => a - b);
+    showToast(typeLabels[selectedType] + ' added');
+  }
+  vibrate();
+  saveMonth();
+  render();
+}
+
+function render() {
+  document.getElementById('month-label').textContent =
+    current.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+
+  const year = current.getFullYear();
+  const month = current.getMonth();
+  const firstDay = new Date(year, month, 1);
+  let startOffset = firstDay.getDay() - 1;
+  if (startOffset < 0) startOffset = 6;
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const isCurrentMonth = year === today.getFullYear() && month === today.getMonth();
+
+  for (let i = 0; i < startOffset; i++) {
+    const el = document.createElement('div');
+    el.className = 'day-btn empty';
+    grid.appendChild(el);
+  }
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const dayTypes = getDayTypes(day);
+    const btn = document.createElement('button');
+    btn.className = 'day-btn';
+    if (isCurrentMonth && day === today.getDate()) btn.classList.add('today');
+
+    const numSpan = document.createElement('span');
+    numSpan.className = 'day-num';
+    numSpan.textContent = day;
+    btn.appendChild(numSpan);
+
+    if (dayTypes.length === 1) {
+      btn.classList.add('only-' + dayTypes[0]);
+    } else if (dayTypes.length > 1) {
+      btn.classList.add('multi');
+      const dots = document.createElement('div');
+      dots.className = 'day-dots';
+      dayTypes.forEach(t => {
+        const dot = document.createElement('span');
+        dot.className = 'dot ' + t;
+        dots.appendChild(dot);
+      });
+      btn.appendChild(dots);
+    }
+
+    btn.addEventListener('click', () => toggleDay(day));
+    grid.appendChild(btn);
+  }
+
+  // Stats
+  const rates = {
+    extra: Number(document.getElementById('rate-extra').value) || 0,
+    night: Number(document.getElementById('rate-night').value) || 0,
+    call: Number(document.getElementById('rate-call').value) || 0
+  };
+
+  let grandTotal = 0;
+  for (const t of types) {
+    const count = (monthData[t] || []).length;
+    const total = count * rates[t];
+    grandTotal += total;
+    document.getElementById('count-' + t).textContent = count;
+  }
+  document.getElementById('grand-total').textContent = 'TZS ' + new Intl.NumberFormat().format(grandTotal);
+}
+
+// Month navigation
+document.getElementById('prev-month').addEventListener('click', () => {
+  current.setMonth(current.getMonth() - 1);
+  loadMonth();
+  vibrate();
+});
+document.getElementById('next-month').addEventListener('click', () => {
+  current.setMonth(current.getMonth() + 1);
+  loadMonth();
+  vibrate();
+});
+
+// Rate inputs
+['extra', 'night', 'call'].forEach(t => {
+  document.getElementById('rate-' + t).addEventListener('input', () => {
+    saveMonth();
+    render();
+  });
+});
+
+// Duty selector
+document.querySelectorAll('.duty-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('.duty-chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    selectedType = chip.dataset.type;
+    vibrate();
+  });
+});
+
+// Swipe gestures for month nav
+let touchStartX = 0;
+let touchEndX = 0;
+const trackerView = document.getElementById('tracker-view');
+trackerView.addEventListener('touchstart', e => {
+  touchStartX = e.changedTouches[0].screenX;
+}, { passive: true });
+trackerView.addEventListener('touchend', e => {
+  touchEndX = e.changedTouches[0].screenX;
+  handleSwipe();
+}, { passive: true });
+
+function handleSwipe() {
+  const threshold = 60;
+  if (touchEndX < touchStartX - threshold) {
+    current.setMonth(current.getMonth() + 1);
+    loadMonth();
+    vibrate();
+  }
+  if (touchEndX > touchStartX + threshold) {
+    current.setMonth(current.getMonth() - 1);
+    loadMonth();
+    vibrate();
+  }
+}
+
+/* ===== VIEW SWITCHING ===== */
+document.querySelectorAll('.view-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.view-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    const view = tab.dataset.view;
+    document.getElementById('tracker-view').style.display = view === 'tracker' ? 'block' : 'none';
+    document.getElementById('summary-view').style.display = view === 'summary' ? 'block' : 'none';
+    if (view === 'summary') renderSummary();
+    vibrate();
+  });
+});
+
+/* ===== SUMMARY ===== */
+function getAllMonthsData() {
+  const months = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (key && key.startsWith('duty-')) {
+      try {
+        const raw = localStorage.getItem(key);
+        const data = JSON.parse(raw);
+        const parts = key.replace('duty-', '').split('-');
+        const year = parseInt(parts[0]);
+        const month = parseInt(parts[1]);
+        const date = new Date(year, month - 1, 1);
+        const rates = data.rates || { extra: 0, night: 0, call: 0 };
+        for (const t of types) {
+          const days = (data[t] || []).length;
+          if (days > 0) {
+            months.push({
+              key, date,
+              monthLabel: date.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }),
+              type: t, typeLabel: typeLabels[t],
+              days, rate: rates[t], total: days * rates[t]
+            });
+          }
+        }
+      } catch (e) {}
+    }
+  }
+  return months.sort((a, b) => a.date - b.date || types.indexOf(a.type) - types.indexOf(b.type));
+}
+
+function renderSummary() {
+  const container = document.getElementById('summary-content');
+  const items = getAllMonthsData();
+
+  if (items.length === 0) {
+    container.innerHTML = '<div class="empty-state">No data yet.<br>Go to Tracker and mark some duty days first.</div>';
+    return;
+  }
+
+  let html = '<table class="summary-table"><thead><tr><th>Month</th><th>Type</th><th class="num">Rate</th><th class="num">Days</th><th class="num">Total</th></tr></thead><tbody>';
+  let grandTotal = 0;
+  items.forEach(item => {
+    grandTotal += item.total;
+    html += `<tr>
+      <td>${item.monthLabel}</td>
+      <td class="type-${item.type}">${item.typeLabel}</td>
+      <td class="num">${new Intl.NumberFormat().format(item.rate)}</td>
+      <td class="num">${item.days}</td>
+      <td class="num">${new Intl.NumberFormat().format(item.total)}</td>
+    </tr>`;
+  });
+  html += '</tbody></table>';
+  html += `<div class="grand-total"><span class="label">Grand Total</span><span class="value">TZS ${new Intl.NumberFormat().format(grandTotal)}</span></div>`;
+  container.innerHTML = html;
+}
+
+document.getElementById('clear-all-btn').addEventListener('click', () => {
+  if (!confirm('Are you sure? This will delete ALL your duty data.')) return;
+  const toRemove = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (key && key.startsWith('duty-')) toRemove.push(key);
+  }
+  toRemove.forEach(k => localStorage.removeItem(k));
+  renderSummary();
+  loadMonth();
+  showToast('All data cleared');
+});
+
+/* ===== PRINT / EXPORT ===== */
+function populatePrintReport() {
+  const items = getAllMonthsData();
+  const tbody = document.getElementById('print-tbody');
+  tbody.innerHTML = '';
+  let grandTotal = 0;
+  items.forEach(item => {
+    grandTotal += item.total;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${item.monthLabel}</td><td>${item.typeLabel}</td><td class="num">${new Intl.NumberFormat().format(item.rate)}</td><td class="num">${item.days}</td><td class="num">${new Intl.NumberFormat().format(item.total)}</td>`;
+    tbody.appendChild(tr);
+  });
+  document.getElementById('print-total').textContent = 'Grand Total: TZS ' + new Intl.NumberFormat().format(grandTotal);
+  document.getElementById('print-date').textContent = 'Generated on ' + new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+document.getElementById('export-btn').addEventListener('click', () => {
+  populatePrintReport();
+  window.print();
+});
+document.getElementById('print-summary-btn').addEventListener('click', () => {
+  populatePrintReport();
+  window.print();
+});
+
+/* ===== DARK MODE ===== */
+const themeToggle = document.getElementById('theme-toggle');
+function setTheme(dark) {
+  if (dark) {
+    document.body.classList.add('dark');
+    themeToggle.innerHTML = '&#9790;';
+    document.getElementById('theme-meta').setAttribute('content', '#0f0f1a');
+  } else {
+    document.body.classList.remove('dark');
+    themeToggle.innerHTML = '&#9788;';
+    document.getElementById('theme-meta').setAttribute('content', '#2563eb');
+  }
+}
+const savedTheme = localStorage.getItem('duty-theme');
+if (savedTheme === 'dark') setTheme(true);
+else if (savedTheme === 'light') setTheme(false);
+else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) setTheme(true);
+
+themeToggle.addEventListener('click', () => {
+  const isDark = document.body.classList.contains('dark');
+  setTheme(!isDark);
+  localStorage.setItem('duty-theme', !isDark ? 'dark' : 'light');
+  vibrate();
+});
+
+/* ===== INIT ===== */
+loadMonth();
+
+/* ===== SERVICE WORKER ===== */
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js')
+    .then(() => console.log('SW registered'))
+    .catch((err) => console.log('SW failed', err));
+}
+
+/* ===== INSTALL PROMPT ===== */
+let deferredPrompt;
+const installBanner = document.getElementById('install-banner');
+const installBtn = document.getElementById('install-btn');
+const dismissBtn = document.getElementById('dismiss-install');
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  installBanner.classList.add('show');
+});
+
+installBtn.addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  if (outcome === 'accepted') installBanner.classList.remove('show');
+  deferredPrompt = null;
+});
+
+dismissBtn.addEventListener('click', () => {
+  installBanner.classList.remove('show');
+  localStorage.setItem('duty-install-dismissed', Date.now().toString());
+});
+
+const dismissed = localStorage.getItem('duty-install-dismissed');
+if (dismissed && Date.now() - parseInt(dismissed) < 7 * 24 * 60 * 60 * 1000) {
+  installBanner.classList.remove('show');
+}
+</script>
+
+</body>
+</html>
