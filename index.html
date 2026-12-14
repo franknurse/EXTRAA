@@ -72,14 +72,12 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  /* Safe area for notched phones */
   .app-container {
     max-width: 520px;
     margin: 0 auto;
     padding: env(safe-area-inset-top) 16px calc(20px + env(safe-area-inset-bottom));
   }
 
-  /* Header */
   .app-header {
     display: flex; align-items: center; justify-content: space-between;
     padding: 16px 0 12px; position: sticky; top: 0;
@@ -100,8 +98,8 @@
     box-shadow: var(--shadow); transition: all 0.15s;
   }
   .icon-btn:active { transform: scale(0.92); box-shadow: none; }
+  .icon-btn:disabled { opacity: 0.35; }
 
-  /* View tabs */
   .view-tabs {
     display: flex; gap: 6px; margin-bottom: 16px;
     background: var(--card); border-radius: var(--radius-sm);
@@ -118,7 +116,6 @@
     box-shadow: 0 1px 4px rgba(37,99,235,0.15);
   }
 
-  /* Month nav */
   .month-nav {
     display: flex; align-items: center; justify-content: space-between;
     margin-bottom: 16px;
@@ -135,8 +132,13 @@
     font-size: 18px; font-weight: 700; color: var(--text);
     letter-spacing: -0.3px;
   }
+  .paid-badge {
+    display: inline-block; margin-left: 8px; font-size: 11px; font-weight: 700;
+    padding: 2px 8px; border-radius: 999px; vertical-align: middle;
+  }
+  .paid-badge.paid { background: var(--call-bg); color: var(--call-dark); }
+  .paid-badge.pending { background: var(--extra-bg); color: var(--extra-dark); }
 
-  /* Duty chips */
   .duty-selector {
     display: flex; gap: 8px; margin-bottom: 16px;
   }
@@ -161,7 +163,6 @@
   .duty-chip.active[data-type="call"] { border-color: var(--call); background: var(--call-bg); color: var(--call-dark); }
   .duty-chip:active { transform: scale(0.96); }
 
-  /* Rates */
   .rates-row {
     display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 16px;
   }
@@ -181,7 +182,6 @@
   .rate-input.night { border-top: 3px solid var(--night); }
   .rate-input.call { border-top: 3px solid var(--call); }
 
-  /* Legend */
   .legend {
     display: flex; gap: 20px; justify-content: center; margin-bottom: 14px;
     font-size: 12px; color: var(--text-secondary); font-weight: 500;
@@ -189,7 +189,6 @@
   .legend-item { display: flex; align-items: center; gap: 5px; }
   .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
 
-  /* Calendar */
   .dow-row, .grid {
     display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px;
   }
@@ -219,15 +218,17 @@
   .day-btn .day-dots .dot.extra { background: var(--extra); }
   .day-btn .day-dots .dot.night { background: var(--night); }
   .day-btn .day-dots .dot.call { background: var(--call); }
+  .day-btn .note-dot {
+    position: absolute; top: 4px; right: 5px; font-size: 8px; line-height: 1;
+  }
   .day-btn.only-extra { background: var(--extra-bg); border-color: var(--extra); color: var(--extra-dark); }
   .day-btn.only-night { background: var(--night-bg); border-color: var(--night); color: var(--night-dark); }
   .day-btn.only-call { background: var(--call-bg); border-color: var(--call); color: var(--call-dark); }
   .day-btn.multi { background: var(--multi-bg); border-color: var(--border); }
   .day-btn.today { border-color: var(--accent); border-width: 2px; }
 
-  /* Stats */
   .stats-grid {
-    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 14px;
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 10px;
   }
   .stat-card {
     background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
@@ -240,6 +241,9 @@
   .stat-card.extra .stat-value { color: var(--extra); }
   .stat-card.night .stat-value { color: var(--night); }
   .stat-card.call .stat-value { color: var(--call); }
+  .stat-card.small .stat-value { font-size: 18px; }
+  .stats-mini { margin-bottom: 14px; }
+
   .grand-total {
     background: linear-gradient(135deg, var(--accent), #4f46e5);
     border-radius: var(--radius); padding: 18px 20px;
@@ -254,7 +258,6 @@
     text-align: center; line-height: 1.6; padding: 0 20px;
   }
 
-  /* Install banner */
   .install-banner {
     display: none; background: linear-gradient(135deg, var(--accent), #4f46e5);
     color: #fff; border-radius: var(--radius);
@@ -274,7 +277,6 @@
     padding: 4px; font-size: 22px; line-height: 1; border: none; cursor: pointer;
   }
 
-  /* Summary view */
   .summary-table {
     width: 100%; border-collapse: separate; border-spacing: 0;
     background: var(--card); border: 1px solid var(--border);
@@ -294,20 +296,81 @@
   .summary-table .type-extra { color: var(--extra); font-weight: 700; }
   .summary-table .type-night { color: var(--night); font-weight: 700; }
   .summary-table .type-call { color: var(--call); font-weight: 700; }
-  .action-row { display: flex; gap: 10px; margin-bottom: 16px; }
+  .action-row { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
   .action-btn {
     flex: 1; border: none; border-radius: var(--radius);
     padding: 14px; font-size: 15px; font-weight: 700; cursor: pointer;
     display: flex; align-items: center; justify-content: center; gap: 8px;
     box-shadow: var(--shadow); transition: all 0.15s;
+    min-width: 140px;
   }
   .action-btn.primary { background: linear-gradient(135deg, var(--accent), #4f46e5); color: #fff; }
   .action-btn.secondary { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+  .action-btn.danger-text { background: var(--card); color: var(--danger); border: 1px solid var(--border); }
   .action-btn:active { transform: scale(0.96); }
   .empty-state { text-align: center; padding: 50px 24px; color: var(--text-secondary); font-size: 15px; font-weight: 500; }
   .empty-state svg { width: 64px; height: 64px; margin-bottom: 16px; opacity: 0.4; }
 
-  /* Toast */
+  .section-title {
+    font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+    color: var(--text-secondary); margin: 20px 0 10px;
+  }
+  .pay-row {
+    display: flex; justify-content: space-between; align-items: center;
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 12px 14px; margin-bottom: 8px; box-shadow: var(--shadow);
+  }
+  .pay-row .pay-info { font-weight: 600; font-size: 14px; }
+  .pay-row .pay-info small { display: block; color: var(--text-secondary); font-weight: 500; margin-top: 2px; }
+  .pay-toggle {
+    border: none; border-radius: 999px; padding: 7px 14px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .pay-toggle.pending { background: var(--extra-bg); color: var(--extra-dark); }
+  .pay-toggle.paid { background: var(--call-bg); color: var(--call-dark); }
+  .recur-row {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 8px 12px; margin-bottom: 6px;
+  }
+  .recur-row label { font-size: 14px; font-weight: 600; }
+  .recur-row select {
+    background: var(--bg); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 10px; font-size: 14px; font-weight: 600;
+  }
+
+  /* Day editor modal */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+    z-index: 90; align-items: flex-end; justify-content: center;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: var(--card); border-radius: 20px 20px 0 0;
+    width: 100%; max-width: 520px; padding: 20px 20px calc(20px + env(safe-area-inset-bottom));
+    box-shadow: var(--shadow-lg);
+  }
+  .modal h3 { margin: 0 0 14px; font-size: 17px; }
+  .modal-checks { display: flex; gap: 8px; margin-bottom: 14px; }
+  .modal-check {
+    flex: 1; text-align: center; padding: 12px 6px; border-radius: 10px;
+    border: 2px solid var(--border); font-size: 13px; font-weight: 700; cursor: pointer;
+    color: var(--text-secondary); background: transparent;
+  }
+  .modal-check.on[data-type="extra"] { border-color: var(--extra); background: var(--extra-bg); color: var(--extra-dark); }
+  .modal-check.on[data-type="night"] { border-color: var(--night); background: var(--night-bg); color: var(--night-dark); }
+  .modal-check.on[data-type="call"] { border-color: var(--call); background: var(--call-bg); color: var(--call-dark); }
+  .modal textarea {
+    width: 100%; border: 1px solid var(--border); border-radius: 10px;
+    background: var(--bg); color: var(--text); font-size: 14px; padding: 10px;
+    min-height: 70px; resize: vertical; font-family: inherit; margin-bottom: 14px;
+  }
+  .modal-actions { display: flex; gap: 8px; }
+  .modal-actions button {
+    flex: 1; padding: 13px; border-radius: 12px; border: none; font-size: 15px; font-weight: 700; cursor: pointer;
+  }
+  .modal-actions .save { background: linear-gradient(135deg, var(--accent), #4f46e5); color: #fff; }
+  .modal-actions .remove { background: var(--card); color: var(--danger); border: 1px solid var(--border); }
+
   .toast {
     position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px);
     background: var(--text); color: #fff; padding: 12px 24px; border-radius: 12px;
@@ -316,12 +379,11 @@
   }
   .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
 
-  /* Print */
   @media print {
     body { background: #fff; color: #000; max-width: 100%; padding: 20px; }
     .no-print, .install-banner, .view-tabs, .app-header, .month-nav, .duty-selector,
     .rates-row, .dow-row, .grid, .stats-grid, .grand-total, .footer-note, .action-row,
-    .legend, .toast { display: none !important; }
+    .legend, .toast, .modal-overlay, .pay-row, .recur-row, .section-title { display: none !important; }
     .print-only { display: block !important; }
     .print-header { text-align: center; margin-bottom: 30px; }
     .print-header h2 { margin: 0 0 6px; font-size: 22px; }
@@ -335,7 +397,6 @@
   }
   .print-only { display: none; }
 
-  /* Scrollbar */
   ::-webkit-scrollbar { width: 4px; }
   ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
@@ -348,6 +409,7 @@
 <div class="app-header no-print">
   <h1>Duty Tracker</h1>
   <div class="header-actions">
+    <button class="icon-btn" id="undo-btn" title="Undo last change" disabled>&#8630;</button>
     <button class="icon-btn" id="theme-toggle" title="Toggle dark mode">&#9788;</button>
     <button class="icon-btn" id="export-btn" title="Print / Save PDF">&#128424;</button>
   </div>
@@ -430,6 +492,21 @@
     </div>
   </div>
 
+  <div class="stats-grid stats-mini no-print" id="stats-mini">
+    <div class="stat-card small">
+      <div class="stat-label">Duties</div>
+      <div class="stat-value" id="stat-duties">0</div>
+    </div>
+    <div class="stat-card small">
+      <div class="stat-label">Busiest Day</div>
+      <div class="stat-value" id="stat-busiest">-</div>
+    </div>
+    <div class="stat-card small">
+      <div class="stat-label">Avg / Duty</div>
+      <div class="stat-value" id="stat-avg">0</div>
+    </div>
+  </div>
+
   <div class="grand-total no-print">
     <span class="label">Total Earnings</span>
     <span class="value" id="grand-total">0</span>
@@ -439,18 +516,40 @@
 <!-- SUMMARY VIEW -->
 <div id="summary-view" style="display:none;">
   <div class="action-row no-print">
-    <button class="action-btn secondary" id="clear-all-btn">Clear All Data</button>
+    <button class="action-btn secondary" id="backup-btn">Export Backup</button>
+    <button class="action-btn secondary" id="import-btn">Import Backup</button>
+    <button class="action-btn secondary" id="share-btn">Share Report</button>
     <button class="action-btn primary" id="print-summary-btn">Print / Save PDF</button>
+    <button class="action-btn danger-text" id="clear-all-btn">Clear All Data</button>
   </div>
+  <input type="file" id="import-file" accept=".json,application/json" style="display:none" />
   <div id="summary-content"></div>
 </div>
 
 <div class="footer-note no-print">
-  Select a duty type, then tap days to mark them.<br />
-  A day can have multiple duty types. Swipe left/right to change months.
+  Tap a day to toggle the selected duty type.<br />
+  Hold a day to edit all its duties and add a note.<br />
+  Swipe left/right to change months.
 </div>
 
 </div><!-- /app-container -->
+
+<!-- DAY EDITOR MODAL -->
+<div class="modal-overlay no-print" id="day-modal">
+  <div class="modal">
+    <h3 id="day-modal-title">Edit Day</h3>
+    <div class="modal-checks">
+      <div class="modal-check" data-type="extra">Extra</div>
+      <div class="modal-check" data-type="night">Night</div>
+      <div class="modal-check" data-type="call">On-Call</div>
+    </div>
+    <textarea id="day-note-input" placeholder="Note for this day (e.g. swapped with James, covering ward 3)"></textarea>
+    <div class="modal-actions">
+      <button class="remove" id="day-remove-btn">Clear Day</button>
+      <button class="save" id="day-save-btn">Save</button>
+    </div>
+  </div>
+</div>
 
 <!-- PRINT-ONLY REPORT -->
 <div class="print-only" id="print-report">
@@ -479,13 +578,14 @@ let selectedType = 'extra';
 const types = ['extra', 'night', 'call'];
 const typeLabels = { extra: 'Extra Duty', night: 'Night Duty', call: 'On-Call' };
 const today = new Date();
+let undoStack = [];
 
 function storageKey(d) {
   return 'duty-' + d.getFullYear() + '-' + (d.getMonth() + 1);
 }
 
 function getDefaultData() {
-  return { extra: [], night: [], call: [], rates: { extra: 15000, night: 10000, call: 5000 } };
+  return { extra: [], night: [], call: [], rates: { extra: 15000, night: 10000, call: 5000 }, paid: false, notes: {} };
 }
 
 function showToast(msg) {
@@ -499,6 +599,49 @@ function vibrate() {
   if (navigator.vibrate) navigator.vibrate(8);
 }
 
+/* ===== UNDO ===== */
+function snapshotMonth() {
+  return { kind: 'month', key: storageKey(current), data: JSON.parse(JSON.stringify(monthData)) };
+}
+function snapshotAll() {
+  const items = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (key && key.startsWith('duty-')) items.push({ key, data: localStorage.getItem(key) });
+  }
+  return { kind: 'all', items };
+}
+function pushUndo(snap) {
+  undoStack.push(snap);
+  if (undoStack.length > 20) undoStack.shift();
+  updateUndoBtn();
+}
+function updateUndoBtn() {
+  document.getElementById('undo-btn').disabled = undoStack.length === 0;
+}
+function undo() {
+  const snap = undoStack.pop();
+  if (!snap) return;
+  if (snap.kind === 'month') {
+    localStorage.setItem(snap.key, JSON.stringify(snap.data));
+    if (snap.key === storageKey(current)) loadMonth();
+  } else if (snap.kind === 'all') {
+    const toRemove = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && key.startsWith('duty-')) toRemove.push(key);
+    }
+    toRemove.forEach(k => localStorage.removeItem(k));
+    snap.items.forEach(it => localStorage.setItem(it.key, it.data));
+    loadMonth();
+  }
+  renderSummary();
+  updateUndoBtn();
+  vibrate();
+  showToast('Undone');
+}
+document.getElementById('undo-btn').addEventListener('click', undo);
+
 function loadMonth() {
   const key = storageKey(current);
   let data = getDefaultData();
@@ -508,12 +651,18 @@ function loadMonth() {
       const parsed = JSON.parse(raw);
       data = { ...getDefaultData(), ...parsed };
       if (!data.rates) data.rates = getDefaultData().rates;
+      if (!data.notes) data.notes = {};
     }
   } catch (e) {}
+  // Auto-apply recurring rules to a fresh month with no saved data
+  if (!raw && hasRecurringRules()) {
+    applyRecurringToData(data);
+  }
   monthData = data;
   document.getElementById('rate-extra').value = data.rates.extra;
   document.getElementById('rate-night').value = data.rates.night;
   document.getElementById('rate-call').value = data.rates.call;
+  saveMonth();
   render();
 }
 
@@ -527,7 +676,9 @@ function saveMonth() {
       extra: Number(document.getElementById('rate-extra').value) || 0,
       night: Number(document.getElementById('rate-night').value) || 0,
       call: Number(document.getElementById('rate-call').value) || 0
-    }
+    },
+    paid: monthData.paid || false,
+    notes: monthData.notes || {}
   };
   try { localStorage.setItem(key, JSON.stringify(data)); } catch (e) {}
 }
@@ -541,6 +692,7 @@ function getDayTypes(day) {
 }
 
 function toggleDay(day) {
+  pushUndo(snapshotMonth());
   const arr = monthData[selectedType] || [];
   const hadIt = arr.includes(day);
   if (hadIt) {
@@ -556,8 +708,11 @@ function toggleDay(day) {
 }
 
 function render() {
-  document.getElementById('month-label').textContent =
-    current.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+  const paidBadge = monthData.paid
+    ? '<span class="paid-badge paid">PAID</span>'
+    : '<span class="paid-badge pending">PENDING</span>';
+  document.getElementById('month-label').innerHTML =
+    current.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) + paidBadge;
 
   const grid = document.getElementById('grid');
   grid.innerHTML = '';
@@ -601,7 +756,31 @@ function render() {
       btn.appendChild(dots);
     }
 
-    btn.addEventListener('click', () => toggleDay(day));
+    if (monthData.notes && monthData.notes[day]) {
+      const nd = document.createElement('span');
+      nd.className = 'note-dot';
+      nd.textContent = '\u270E';
+      btn.appendChild(nd);
+    }
+
+    let holdTimer = null;
+    let longPressed = false;
+    const startHold = () => {
+      longPressed = false;
+      holdTimer = setTimeout(() => { longPressed = true; openDayEditor(day); vibrate(); }, 450);
+    };
+    const cancelHold = () => { if (holdTimer) clearTimeout(holdTimer); };
+    btn.addEventListener('touchstart', startHold, { passive: true });
+    btn.addEventListener('touchend', cancelHold, { passive: true });
+    btn.addEventListener('touchmove', cancelHold, { passive: true });
+    btn.addEventListener('mousedown', startHold);
+    btn.addEventListener('mouseup', cancelHold);
+    btn.addEventListener('mouseleave', cancelHold);
+
+    btn.addEventListener('click', () => {
+      if (longPressed) { longPressed = false; return; }
+      toggleDay(day);
+    });
     grid.appendChild(btn);
   }
 
@@ -613,13 +792,30 @@ function render() {
   };
 
   let grandTotal = 0;
+  let totalDuties = 0;
+  const weekdayCounts = {};
   for (const t of types) {
     const count = (monthData[t] || []).length;
     const total = count * rates[t];
     grandTotal += total;
+    totalDuties += count;
     document.getElementById('count-' + t).textContent = count;
+    (monthData[t] || []).forEach(day => {
+      const wd = new Date(year, month, day).getDay();
+      weekdayCounts[wd] = (weekdayCounts[wd] || 0) + 1;
+    });
   }
   document.getElementById('grand-total').textContent = 'TZS ' + new Intl.NumberFormat().format(grandTotal);
+
+  document.getElementById('stat-duties').textContent = totalDuties;
+  const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  let busiest = '-', best = 0;
+  for (const wd in weekdayCounts) {
+    if (weekdayCounts[wd] > best) { best = weekdayCounts[wd]; busiest = dayNames[wd]; }
+  }
+  document.getElementById('stat-busiest').textContent = busiest;
+  document.getElementById('stat-avg').textContent =
+    totalDuties > 0 ? 'TZS ' + new Intl.NumberFormat(undefined, { notation: 'compact' }).format(Math.round(grandTotal / totalDuties)) : '0';
 }
 
 // Month navigation
@@ -678,6 +874,68 @@ function handleSwipe() {
   }
 }
 
+/* ===== DAY EDITOR ===== */
+let editingDay = null;
+const dayModal = document.getElementById('day-modal');
+
+function openDayEditor(day) {
+  editingDay = day;
+  document.getElementById('day-modal-title').textContent =
+    'Day ' + day + ' - ' + current.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+  const dayTypes = getDayTypes(day);
+  document.querySelectorAll('.modal-check').forEach(chk => {
+    chk.classList.toggle('on', dayTypes.includes(chk.dataset.type));
+  });
+  document.getElementById('day-note-input').value = (monthData.notes && monthData.notes[day]) || '';
+  dayModal.classList.add('show');
+}
+function closeDayEditor() {
+  dayModal.classList.remove('show');
+  editingDay = null;
+}
+document.querySelectorAll('.modal-check').forEach(chk => {
+  chk.addEventListener('click', () => chk.classList.toggle('on'));
+});
+document.getElementById('day-save-btn').addEventListener('click', () => {
+  if (editingDay == null) return;
+  pushUndo(snapshotMonth());
+  const day = editingDay;
+  document.querySelectorAll('.modal-check').forEach(chk => {
+    const t = chk.dataset.type;
+    const arr = monthData[t] || [];
+    const has = arr.includes(day);
+    if (chk.classList.contains('on') && !has) {
+      monthData[t] = [...arr, day].sort((a, b) => a - b);
+    } else if (!chk.classList.contains('on') && has) {
+      monthData[t] = arr.filter(d => d !== day);
+    }
+  });
+  const note = document.getElementById('day-note-input').value.trim();
+  if (!monthData.notes) monthData.notes = {};
+  if (note) monthData.notes[day] = note;
+  else delete monthData.notes[day];
+  saveMonth();
+  closeDayEditor();
+  render();
+  showToast('Day saved');
+});
+document.getElementById('day-remove-btn').addEventListener('click', () => {
+  if (editingDay == null) return;
+  pushUndo(snapshotMonth());
+  const day = editingDay;
+  types.forEach(t => {
+    monthData[t] = (monthData[t] || []).filter(d => d !== day);
+  });
+  if (monthData.notes) delete monthData.notes[day];
+  saveMonth();
+  closeDayEditor();
+  render();
+  showToast('Day cleared');
+});
+dayModal.addEventListener('click', e => {
+  if (e.target === dayModal) closeDayEditor();
+});
+
 /* ===== VIEW SWITCHING ===== */
 document.querySelectorAll('.view-tab').forEach(tab => {
   tab.addEventListener('click', () => {
@@ -691,7 +949,7 @@ document.querySelectorAll('.view-tab').forEach(tab => {
   });
 });
 
-/* ===== SUMMARY ===== */
+/* ===== DATA HELPERS ===== */
 function getAllMonthsData() {
   const months = [];
   for (let i = 0; i < localStorage.length; i++) {
@@ -709,10 +967,11 @@ function getAllMonthsData() {
           const days = (data[t] || []).length;
           if (days > 0) {
             months.push({
-              key, date,
+              key, date, year,
               monthLabel: date.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }),
               type: t, typeLabel: typeLabels[t],
-              days, rate: rates[t], total: days * rates[t]
+              days, rate: rates[t], total: days * rates[t],
+              paid: !!data.paid
             });
           }
         }
@@ -722,12 +981,14 @@ function getAllMonthsData() {
   return months.sort((a, b) => a.date - b.date || types.indexOf(a.type) - types.indexOf(b.type));
 }
 
+/* ===== SUMMARY ===== */
 function renderSummary() {
   const container = document.getElementById('summary-content');
   const items = getAllMonthsData();
 
   if (items.length === 0) {
     container.innerHTML = '<div class="empty-state">No data yet.<br>Go to Tracker and mark some duty days first.</div>';
+    renderRecurringSection(container);
     return;
   }
 
@@ -745,11 +1006,202 @@ function renderSummary() {
   });
   html += '</tbody></table>';
   html += `<div class="grand-total"><span class="label">Grand Total</span><span class="value">TZS ${new Intl.NumberFormat().format(grandTotal)}</span></div>`;
+
+  // Yearly summary
+  const byYear = {};
+  items.forEach(it => {
+    if (!byYear[it.year]) byYear[it.year] = { extra: 0, night: 0, call: 0, total: 0 };
+    byYear[it.year][it.type] += it.total;
+    byYear[it.year].total += it.total;
+  });
+  const years = Object.keys(byYear).sort();
+  if (years.length > 0) {
+    html += '<div class="section-title no-print">Yearly Summary</div>';
+    html += '<table class="summary-table"><thead><tr><th>Year</th><th class="num">Extra</th><th class="num">Night</th><th class="num">On-Call</th><th class="num">Total</th></tr></thead><tbody>';
+    years.forEach(y => {
+      const b = byYear[y];
+      html += `<tr><td>${y}</td>
+        <td class="num">${new Intl.NumberFormat().format(b.extra)}</td>
+        <td class="num">${new Intl.NumberFormat().format(b.night)}</td>
+        <td class="num">${new Intl.NumberFormat().format(b.call)}</td>
+        <td class="num">${new Intl.NumberFormat().format(b.total)}</td></tr>`;
+    });
+    html += '</tbody></table>';
+  }
+
+  // Payment status
+  html += '<div class="section-title no-print">Payment Status <span style="text-transform:none;font-weight:500">(tap to toggle)</span></div>';
+  const monthRows = [];
+  const seen = {};
+  items.forEach(it => {
+    if (!seen[it.key]) {
+      seen[it.key] = true;
+      const monthTotal = items.filter(x => x.key === it.key).reduce((s, x) => s + x.total, 0);
+      monthRows.push({ key: it.key, label: it.monthLabel, total: monthTotal, paid: it.paid });
+    }
+  });
+  monthRows.forEach(m => {
+    html += `<div class="pay-row no-print" data-key="${m.key}">
+      <div class="pay-info">${m.label}<small>TZS ${new Intl.NumberFormat().format(m.total)}</small></div>
+      <button class="pay-toggle ${m.paid ? 'paid' : 'pending'}">${m.paid ? 'PAID' : 'PENDING'}</button>
+    </div>`;
+  });
+
   container.innerHTML = html;
+
+  renderRecurringSection(container);
+
+  // Payment toggle handlers
+  container.querySelectorAll('.pay-row').forEach(row => {
+    row.querySelector('.pay-toggle').addEventListener('click', () => {
+      try {
+        const data = JSON.parse(localStorage.getItem(row.dataset.key) || '{}');
+        data.paid = !data.paid;
+        localStorage.setItem(row.dataset.key, JSON.stringify(data));
+        renderSummary();
+        loadMonth();
+        vibrate();
+        showToast(data.paid ? 'Marked as paid' : 'Marked as pending');
+      } catch (e) {}
+    });
+  });
 }
+
+/* ===== RECURRING SHIFTS ===== */
+const dayNamesFull = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+function getRecurringRules() {
+  try {
+    const r = JSON.parse(localStorage.getItem('duty-recurring') || '{}');
+    return typeof r === 'object' && r ? r : {};
+  } catch (e) { return {}; }
+}
+function hasRecurringRules() {
+  const rules = getRecurringRules();
+  return Object.keys(rules).some(k => rules[k]);
+}
+function applyRecurringToData(data) {
+  const rules = getRecurringRules();
+  const year = current.getFullYear();
+  const month = current.getMonth();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  for (let day = 1; day <= daysInMonth; day++) {
+    const wd = new Date(year, month, day).getDay();
+    const t = rules[wd];
+    if (t && !(data[t] || []).includes(day)) {
+      data[t] = [...(data[t] || []), day].sort((a, b) => a - b);
+    }
+  }
+}
+function renderRecurringSection(container) {
+  const sec = document.createElement('div');
+  sec.className = 'no-print';
+  let html = '<div class="section-title">Recurring Shifts</div>';
+  const rules = getRecurringRules();
+  for (let wd = 0; wd < 7; wd++) {
+    const options = ['<option value="">None</option>']
+      .concat(types.map(t => `<option value="${t}" ${rules[wd] === t ? 'selected' : ''}>${typeLabels[t]}</option>`))
+      .join('');
+    html += `<div class="recur-row"><label>${dayNamesFull[wd]}</label><select data-wd="${wd}">${options}</select></div>`;
+  }
+  html += '<div class="action-row" style="margin-top:12px;"><button class="action-btn primary" id="apply-recurring-btn">Apply to Current Month</button></div>';
+  sec.innerHTML = html;
+  container.appendChild(sec);
+
+  sec.querySelectorAll('select').forEach(sel => {
+    sel.addEventListener('change', () => {
+      const rules = getRecurringRules();
+      const wd = sel.dataset.wd;
+      if (sel.value) rules[wd] = sel.value;
+      else delete rules[wd];
+      localStorage.setItem('duty-recurring', JSON.stringify(rules));
+      showToast('Rule saved. New empty months will auto-apply it.');
+    });
+  });
+  sec.querySelector('#apply-recurring-btn').addEventListener('click', () => {
+    if (!hasRecurringRules()) { showToast('No recurring rules set'); return; }
+    pushUndo(snapshotMonth());
+    applyRecurringToData(monthData);
+    saveMonth();
+    render();
+    vibrate();
+    showToast('Recurring shifts applied to ' + current.toLocaleDateString('en-GB', { month: 'long' }));
+  });
+}
+
+/* ===== BACKUP / RESTORE ===== */
+document.getElementById('backup-btn').addEventListener('click', () => {
+  const backup = { app: 'duty-tracker', version: 2, exported: new Date().toISOString(), months: {}, recurring: getRecurringRules() };
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (key && key.startsWith('duty-')) backup.months[key] = JSON.parse(localStorage.getItem(key));
+  }
+  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'duty-tracker-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  showToast('Backup exported');
+});
+
+document.getElementById('import-btn').addEventListener('click', () => {
+  document.getElementById('import-file').click();
+});
+document.getElementById('import-file').addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const backup = JSON.parse(ev.target.result);
+      if (!backup.months) throw new Error('bad file');
+      pushUndo(snapshotAll());
+      Object.keys(backup.months).forEach(key => {
+        if (key.startsWith('duty-')) localStorage.setItem(key, JSON.stringify(backup.months[key]));
+      });
+      if (backup.recurring) localStorage.setItem('duty-recurring', JSON.stringify(backup.recurring));
+      loadMonth();
+      renderSummary();
+      showToast('Backup restored');
+    } catch (err) {
+      showToast('Invalid backup file');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+});
+
+/* ===== SHARE REPORT ===== */
+function buildReportText() {
+  const items = getAllMonthsData();
+  let text = 'Duty Tracker Report\nGenerated ' + new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) + '\n\n';
+  let grandTotal = 0;
+  items.forEach(it => {
+    grandTotal += it.total;
+    text += it.monthLabel + ' | ' + it.typeLabel + ' | ' + it.days + ' days x ' + new Intl.NumberFormat().format(it.rate) + ' = TZS ' + new Intl.NumberFormat().format(it.total) + '\n';
+  });
+  text += '\nGrand Total: TZS ' + new Intl.NumberFormat().format(grandTotal);
+  return text;
+}
+document.getElementById('share-btn').addEventListener('click', async () => {
+  const text = buildReportText();
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: 'Duty Tracker Report', text });
+      showToast('Report shared');
+    } catch (e) {}
+  } else if (navigator.clipboard) {
+    await navigator.clipboard.writeText(text);
+    showToast('Report copied to clipboard');
+  }
+});
 
 document.getElementById('clear-all-btn').addEventListener('click', () => {
   if (!confirm('Are you sure? This will delete ALL your duty data.')) return;
+  pushUndo(snapshotAll());
   const toRemove = [];
   for (let i = 0; i < localStorage.length; i++) {
     const key = localStorage.key(i);
@@ -758,7 +1210,7 @@ document.getElementById('clear-all-btn').addEventListener('click', () => {
   toRemove.forEach(k => localStorage.removeItem(k));
   renderSummary();
   loadMonth();
-  showToast('All data cleared');
+  showToast('All data cleared (tap Undo to restore)');
 });
 
 /* ===== PRINT / EXPORT ===== */
@@ -813,6 +1265,7 @@ themeToggle.addEventListener('click', () => {
 
 /* ===== INIT ===== */
 loadMonth();
+updateUndoBtn();
 
 /* ===== SERVICE WORKER ===== */
 if ('serviceWorker' in navigator) {
