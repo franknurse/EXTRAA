@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.franknurse.twa",
+        "sha256_cert_fingerprints": ["97:63:51:9C:7B:A6:E7:83:62:B8:96:D2:62:61:4D:A0:2F:9D:3A:11:D3:F6:68:24:4C:B7:4D:08:73:68:BD:FE"]
+      }
+    }]
