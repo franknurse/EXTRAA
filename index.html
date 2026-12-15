@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -654,10 +655,6 @@ function loadMonth() {
       if (!data.notes) data.notes = {};
     }
   } catch (e) {}
-  // Auto-apply recurring rules to a fresh month with no saved data
-  if (!raw && hasRecurringRules()) {
-    applyRecurringToData(data);
-  }
   monthData = data;
   document.getElementById('rate-extra').value = data.rates.extra;
   document.getElementById('rate-night').value = data.rates.night;
@@ -988,7 +985,7 @@ function renderSummary() {
 
   if (items.length === 0) {
     container.innerHTML = '<div class="empty-state">No data yet.<br>Go to Tracker and mark some duty days first.</div>';
-    renderRecurringSection(container);
+    renderMonthlySection(container);
     return;
   }
 
@@ -1049,7 +1046,7 @@ function renderSummary() {
 
   container.innerHTML = html;
 
-  renderRecurringSection(container);
+  renderMonthlySection(container);
 
   // Payment toggle handlers
   container.querySelectorAll('.pay-row').forEach(row => {
@@ -1067,70 +1064,82 @@ function renderSummary() {
   });
 }
 
-/* ===== RECURRING SHIFTS ===== */
-const dayNamesFull = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-function getRecurringRules() {
-  try {
-    const r = JSON.parse(localStorage.getItem('duty-recurring') || '{}');
-    return typeof r === 'object' && r ? r : {};
-  } catch (e) { return {}; }
-}
-function hasRecurringRules() {
-  const rules = getRecurringRules();
-  return Object.keys(rules).some(k => rules[k]);
-}
-function applyRecurringToData(data) {
-  const rules = getRecurringRules();
-  const year = current.getFullYear();
-  const month = current.getMonth();
-  const daysInMonth = new Date(year, month + 1, 0).getDate();
-  for (let day = 1; day <= daysInMonth; day++) {
-    const wd = new Date(year, month, day).getDay();
-    const t = rules[wd];
-    if (t && !(data[t] || []).includes(day)) {
-      data[t] = [...(data[t] || []), day].sort((a, b) => a - b);
-    }
+/* ===== MONTHLY SUMMARY ===== */
+function renderMonthlySection(container) {
+  const currentKey = storageKey(current);
+  // Build month list from saved data + the currently viewed month
+  const monthMap = {};
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (key && key.startsWith('duty-')) monthMap[key] = true;
   }
-}
-function renderRecurringSection(container) {
+  monthMap[currentKey] = true;
+  const keys = Object.keys(monthMap).sort().reverse();
+
   const sec = document.createElement('div');
   sec.className = 'no-print';
-  let html = '<div class="section-title">Recurring Shifts</div>';
-  const rules = getRecurringRules();
-  for (let wd = 0; wd < 7; wd++) {
-    const options = ['<option value="">None</option>']
-      .concat(types.map(t => `<option value="${t}" ${rules[wd] === t ? 'selected' : ''}>${typeLabels[t]}</option>`))
-      .join('');
-    html += `<div class="recur-row"><label>${dayNamesFull[wd]}</label><select data-wd="${wd}">${options}</select></div>`;
-  }
-  html += '<div class="action-row" style="margin-top:12px;"><button class="action-btn primary" id="apply-recurring-btn">Apply to Current Month</button></div>';
+  let html = '<div class="section-title">Monthly Summary</div>';
+  html += '<div class="recur-row" style="margin-bottom:10px;"><label>Select Month</label><select id="monthly-select">';
+  keys.forEach(k => {
+    const parts = k.replace('duty-', '').split('-');
+    const d = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, 1);
+    const label = d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+    html += `<option value="${k}" ${k === currentKey ? 'selected' : ''}>${label}</option>`;
+  });
+  html += '</select></div>';
+  html += '<div id="monthly-detail"></div>';
   sec.innerHTML = html;
-  container.appendChild(sec);
+  // Insert monthly summary at the top of the Summary view
+  container.insertBefore(sec, container.firstChild);
+  renderMonthlyDetail(sec.querySelector('#monthly-detail'), currentKey);
 
-  sec.querySelectorAll('select').forEach(sel => {
-    sel.addEventListener('change', () => {
-      const rules = getRecurringRules();
-      const wd = sel.dataset.wd;
-      if (sel.value) rules[wd] = sel.value;
-      else delete rules[wd];
-      localStorage.setItem('duty-recurring', JSON.stringify(rules));
-      showToast('Rule saved. New empty months will auto-apply it.');
-    });
-  });
-  sec.querySelector('#apply-recurring-btn').addEventListener('click', () => {
-    if (!hasRecurringRules()) { showToast('No recurring rules set'); return; }
-    pushUndo(snapshotMonth());
-    applyRecurringToData(monthData);
-    saveMonth();
-    render();
+  sec.querySelector('#monthly-select').addEventListener('change', e => {
+    renderMonthlyDetail(sec.querySelector('#monthly-detail'), e.target.value);
     vibrate();
-    showToast('Recurring shifts applied to ' + current.toLocaleDateString('en-GB', { month: 'long' }));
   });
+}
+
+function renderMonthlyDetail(detailEl, key) {
+  let data = getDefaultData();
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw) data = { ...getDefaultData(), ...JSON.parse(raw) };
+  } catch (e) {}
+  const parts = key.replace('duty-', '').split('-');
+  const year = parseInt(parts[0]);
+  const month = parseInt(parts[1]) - 1;
+  const label = new Date(year, month, 1).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+
+  let html = '<table class="summary-table"><thead><tr><th>Type</th><th class="num">Rate</th><th class="num">Days</th><th class="num">Total</th></tr></thead><tbody>';
+  let total = 0;
+  types.forEach(t => {
+    const days = (data[t] || []).length;
+    const rate = (data.rates || {})[t] || 0;
+    const sum = days * rate;
+    total += sum;
+    html += `<tr><td class="type-${t}">${typeLabels[t]}</td>
+      <td class="num">${new Intl.NumberFormat().format(rate)}</td>
+      <td class="num">${days}</td>
+      <td class="num">${new Intl.NumberFormat().format(sum)}</td></tr>`;
+  });
+  html += '</tbody></table>';
+  html += `<div class="grand-total" style="margin-bottom:14px;"><span class="label">${label} Total</span><span class="value">TZS ${new Intl.NumberFormat().format(total)}</span></div>`;
+
+  // Notes for this month
+  const notes = data.notes || {};
+  const noteDays = Object.keys(notes).map(Number).sort((a, b) => a - b);
+  if (noteDays.length > 0) {
+    html += '<div class="section-title">Notes</div>';
+    noteDays.forEach(day => {
+      html += `<div class="pay-row"><div class="pay-info">Day ${day}<small>${String(notes[day]).replace(/</g, '&lt;')}</small></div></div>`;
+    });
+  }
+  detailEl.innerHTML = html;
 }
 
 /* ===== BACKUP / RESTORE ===== */
 document.getElementById('backup-btn').addEventListener('click', () => {
-  const backup = { app: 'duty-tracker', version: 2, exported: new Date().toISOString(), months: {}, recurring: getRecurringRules() };
+  const backup = { app: 'duty-tracker', version: 2, exported: new Date().toISOString(), months: {} };
   for (let i = 0; i < localStorage.length; i++) {
     const key = localStorage.key(i);
     if (key && key.startsWith('duty-')) backup.months[key] = JSON.parse(localStorage.getItem(key));
@@ -1162,7 +1171,6 @@ document.getElementById('import-file').addEventListener('change', e => {
       Object.keys(backup.months).forEach(key => {
         if (key.startsWith('duty-')) localStorage.setItem(key, JSON.stringify(backup.months[key]));
       });
-      if (backup.recurring) localStorage.setItem('duty-recurring', JSON.stringify(backup.recurring));
       loadMonth();
       renderSummary();
       showToast('Backup restored');
