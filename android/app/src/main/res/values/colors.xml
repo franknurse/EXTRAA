@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="background">#F0F0F5</color>
+    <color name="card">#FFFFFF</color>
+    <color name="border">#E0E0E6</color>
+    <color name="text">#1A1A2E</color>
+    <color name="text_secondary">#6B6B7B</color>
+    <color name="accent">#2563EB</color>
+    <color name="accent_bg">#DBEAFE</color>
+    <color name="extra">#F59E0B</color>
+    <color name="extra_bg">#FFF7ED</color>
+    <color name="extra_dark">#D97706</color>
+    <color name="night">#7C3AED</color>
+    <color name="night_bg">#F3E8FF</color>
+    <color name="night_dark">#6D28D9</color>
+    <color name="call">#10B981</color>
+    <color name="call_bg">#ECFDF5</color>
+    <color name="call_dark">#059669</color>
+    <color name="white">#FFFFFF</color>
+    <color name="danger">#EF4444</color>
+</resources>

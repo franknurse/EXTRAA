@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Duty Tracker</string>
+    <string name="tracker">Tracker</string>
+    <string name="summary">Summary</string>
+    <string name="extra">Extra</string>
+    <string name="night">Night</string>
+    <string name="on_call">On-Call</string>
+    <string name="total_earnings">Total Earnings</string>
+    <string name="grand_total">Grand Total</string>
+    <string name="export_backup">Export Backup</string>
+    <string name="import_backup">Import Backup</string>
+    <string name="share_report">Share Report</string>
+    <string name="clear_all">Clear All Data</string>
+    <string name="note_hint">Note for this day</string>
+    <string name="save">Save</string>
+    <string name="clear_day">Clear Day</string>
+    <string name="cancel">Cancel</string>
+</resources>

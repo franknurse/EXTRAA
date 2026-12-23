@@ -1,0 +1,403 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16px">
+
+            <!-- Header -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:paddingBottom="12dp">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="wrap_content"
+                    android:text="@string/app_name"
+                    android:textColor="@color/accent"
+                    android:textSize="22sp"
+                    android:textStyle="bold" />
+
+                <ImageButton
+                    android:id="@+id/btnUndo"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:background="@drawable/bg_button"
+                    android:contentDescription="Undo"
+                    android:src="@android:drawable/ic_menu_revert"
+                    android:tint="@color/text" />
+
+                <ImageButton
+                    android:id="@+id/btnViewSwitch"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/bg_button"
+                    android:contentDescription="Switch view"
+                    android:src="@android:drawable/ic_menu_agenda"
+                    android:tint="@color/text" />
+            </LinearLayout>
+
+            <!-- ============ TRACKER VIEW ============ -->
+            <LinearLayout
+                android:id="@+id/trackerView"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <!-- Month nav -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:paddingBottom="12dp">
+
+                    <ImageButton
+                        android:id="@+id/btnPrevMonth"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:background="@drawable/bg_button"
+                        android:contentDescription="Previous month"
+                        android:src="@android:drawable/ic_media_previous"
+                        android:tint="@color/text" />
+
+                    <TextView
+                        android:id="@+id/monthLabel"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:textSize="18sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/text" />
+
+                    <ImageButton
+                        android:id="@+id/btnNextMonth"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:background="@drawable/bg_button"
+                        android:contentDescription="Next month"
+                        android:src="@android:drawable/ic_media_next"
+                        android:tint="@color/text" />
+                </LinearLayout>
+
+                <!-- Duty chips -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:paddingBottom="12dp">
+
+                    <TextView
+                        android:id="@+id/chipExtra"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_chip_extra"
+                        android:gravity="center"
+                        android:padding="12dp"
+                        android:text="@string/extra"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/chipNight"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:background="@drawable/bg_chip_night"
+                        android:gravity="center"
+                        android:padding="12dp"
+                        android:text="@string/night"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/chipCall"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:background="@drawable/bg_chip_call"
+                        android:gravity="center"
+                        android:padding="12dp"
+                        android:text="@string/on_call"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <!-- Rates -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:paddingBottom="12dp">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:background="@drawable/bg_rate_extra"
+                        android:padding="10dp">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center"
+                            android:text="EXTRA RATE"
+                            android:textSize="10sp"
+                            android:textColor="@color/text_secondary"
+                            android:textStyle="bold" />
+
+                        <EditText
+                            android:id="@+id/rateExtra"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@null"
+                            android:gravity="center"
+                            android:inputType="number"
+                            android:textSize="16sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/text"
+                            android:text="15000" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:orientation="vertical"
+                        android:background="@drawable/bg_rate_night"
+                        android:padding="10dp">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center"
+                            android:text="NIGHT RATE"
+                            android:textSize="10sp"
+                            android:textColor="@color/text_secondary"
+                            android:textStyle="bold" />
+
+                        <EditText
+                            android:id="@+id/rateNight"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@null"
+                            android:gravity="center"
+                            android:inputType="number"
+                            android:textSize="16sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/text"
+                            android:text="10000" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:orientation="vertical"
+                        android:background="@drawable/bg_rate_call"
+                        android:padding="10dp">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center"
+                            android:text="ON-CALL RATE"
+                            android:textSize="10sp"
+                            android:textColor="@color/text_secondary"
+                            android:textStyle="bold" />
+
+                        <EditText
+                            android:id="@+id/rateCall"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@null"
+                            android:gravity="center"
+                            android:inputType="number"
+                            android:textSize="16sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/text"
+                            android:text="5000" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Calendar -->
+                <LinearLayout
+                    android:id="@+id/dowRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <TextView style="@style/DowCell" android:text="M" />
+                    <TextView style="@style/DowCell" android:text="T" />
+                    <TextView style="@style/DowCell" android:text="W" />
+                    <TextView style="@style/DowCell" android:text="T" />
+                    <TextView style="@style/DowCell" android:text="F" />
+                    <TextView style="@style/DowCell" android:text="S" />
+                    <TextView style="@style/DowCell" android:text="S" />
+                </LinearLayout>
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/calendarGrid"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingBottom="12dp" />
+
+                <!-- Stats -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:paddingBottom="10dp">
+
+                    <LinearLayout style="@style/StatCard">
+                        <TextView style="@style/StatLabel" android:text="EXTRA" />
+                        <TextView android:id="@+id/countExtra" style="@style/StatValueExtra" android:text="0" />
+                    </LinearLayout>
+
+                    <LinearLayout style="@style/StatCard" android:layout_marginStart="8dp">
+                        <TextView style="@style/StatLabel" android:text="NIGHT" />
+                        <TextView android:id="@+id/countNight" style="@style/StatValueNight" android:text="0" />
+                    </LinearLayout>
+
+                    <LinearLayout style="@style/StatCard" android:layout_marginStart="8dp">
+                        <TextView style="@style/StatLabel" android:text="ON-CALL" />
+                        <TextView android:id="@+id/countCall" style="@style/StatValueCall" android:text="0" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:paddingBottom="10dp">
+
+                    <LinearLayout style="@style/StatCard">
+                        <TextView style="@style/StatLabel" android:text="DUTIES" />
+                        <TextView android:id="@+id/statDuties" style="@style/StatValueSmall" android:text="0" />
+                    </LinearLayout>
+
+                    <LinearLayout style="@style/StatCard" android:layout_marginStart="8dp">
+                        <TextView style="@style/StatLabel" android:text="BUSIEST DAY" />
+                        <TextView android:id="@+id/statBusiest" style="@style/StatValueSmall" android:text="-" />
+                    </LinearLayout>
+
+                    <LinearLayout style="@style/StatCard" android:layout_marginStart="8dp">
+                        <TextView style="@style/StatLabel" android:text="AVG / DUTY" />
+                        <TextView android:id="@+id/statAvg" style="@style/StatValueSmall" android:text="0" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Grand total -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_total"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:padding="18dp">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="wrap_content"
+                        android:text="@string/total_earnings"
+                        android:textColor="@color/white"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:id="@+id/grandTotal"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/white"
+                        android:textSize="20sp"
+                        android:textStyle="bold"
+                        android:text="TZS 0" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- ============ SUMMARY VIEW ============ -->
+            <LinearLayout
+                android:id="@+id/summaryView"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:paddingBottom="10dp">
+
+                    <Button
+                        android:id="@+id/btnExportBackup"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="wrap_content"
+                        android:text="@string/export_backup"
+                        android:textSize="12sp" />
+
+                    <Button
+                        android:id="@+id/btnImportBackup"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:text="@string/import_backup"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:paddingBottom="10dp">
+
+                    <Button
+                        android:id="@+id/btnShareReport"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="wrap_content"
+                        android:text="@string/share_report"
+                        android:textSize="12sp" />
+
+                    <Button
+                        android:id="@+id/btnClearAll"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:text="@string/clear_all"
+                        android:textSize="12sp"
+                        android:backgroundTint="@color/danger" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/summaryContainer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </LinearLayout>
+
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>
