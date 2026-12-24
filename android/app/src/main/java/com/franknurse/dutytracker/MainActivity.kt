@@ -11,6 +11,7 @@ import android.view.ViewGroup
 import android.widget.*
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import org.json.JSONArray
@@ -113,6 +114,23 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         prefs = getSharedPreferences("duty_tracker", MODE_PRIVATE)
+
+        // Theme: 0 = follow system, 1 = light, 2 = dark
+        when (prefs.getInt("theme-mode", 0)) {
+            1 -> AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
+            2 -> AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
+            else -> AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
+        }
+        findViewById<ImageButton>(R.id.btnTheme).setOnClickListener {
+            val next = (prefs.getInt("theme-mode", 0) + 1) % 3
+            prefs.edit().putInt("theme-mode", next).apply()
+            when (next) {
+                1 -> AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
+                2 -> AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
+                else -> AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
+            }
+            toast(if (next == 2) "Dark mode" else if (next == 1) "Light mode" else "Follow system")
+        }
 
         findViewById<ImageButton>(R.id.btnPrevMonth).setOnClickListener {
             cal.add(Calendar.MONTH, -1); loadMonth(); vibrate()
@@ -225,7 +243,6 @@ class MainActivity : AppCompatActivity() {
         val grid = findViewById<RecyclerView>(R.id.calendarGrid)
         grid.layoutManager = GridLayoutManager(this, 7)
         grid.adapter = CalendarAdapter(daysInMonth, offset)
-        grid.adapter?.notifyDataSetChanged()
 
         // Stats
         val r = monthData.getJSONObject("rates")
@@ -265,13 +282,9 @@ class MainActivity : AppCompatActivity() {
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): DayHolder {
             val tv = TextView(this@MainActivity)
-            tv.layoutParams = RecyclerView.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-            ).apply { width = 0 }
             val lp = GridLayoutManager.LayoutParams(
                 GridLayoutManager.LayoutParams.MATCH_PARENT, 52.dpToPx()
             )
-            lp.width = 0
             lp.setMargins(2.dpToPx(), 2.dpToPx(), 2.dpToPx(), 2.dpToPx())
             tv.layoutParams = lp
             tv.gravity = Gravity.CENTER
@@ -293,7 +306,6 @@ class MainActivity : AppCompatActivity() {
             }
             val day = pos - offset + 1
             val types = dayTypes(monthData, day)
-            tv.text = day.toString()
             tv.isClickable = true
 
             tv.background = getDrawable(
@@ -566,7 +578,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun sectionTitle(text: String): TextView = TextView(this).apply {
         this.text = text
-        setTextAppearance(this@MainActivity, R.style.SectionTitle)
+        setTextAppearance(R.style.SectionTitle)
     }
 
     private fun tableRow(c1: String, c2: String, c3: String, c4: String, color: Int): View {

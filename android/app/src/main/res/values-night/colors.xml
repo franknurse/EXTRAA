@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark mode palette (mirrors the PWA dark theme) -->
+    <color name="background">#0F0F1A</color>
+    <color name="card">#1A1A2E</color>
+    <color name="border">#2A2A3E</color>
+    <color name="text">#F0F0F5</color>
+    <color name="text_secondary">#8A8A9A</color>
+    <color name="accent">#60A5FA</color>
+    <color name="accent_bg">#1E3A5F</color>
+    <color name="extra_bg">#2D1F0A</color>
+    <color name="night_bg">#2D1F4A</color>
+    <color name="call_bg">#0F2E1F</color>
+</resources>
